@@ -1,1 +1,4 @@
 /front-notes.txt/
+.env
+.env.*
+!.env.example
