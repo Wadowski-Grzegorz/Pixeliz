@@ -7,6 +7,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.security.Key;
 import java.util.Date;
@@ -18,7 +19,13 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY = "dHXnCKqBsVnv8Ou8MFkt3hqm2JJ5zFH9wOhkXN2jnH8feEn9b+BV8Wp6O+UxEZeO9+LA5NtbnqoCO9otCJ3vcJW/gCF+pnYH8upy7fAHFzrssv2DQznMIkW5cFDg8Rg2kRdOwkWFPW37VOHyRgE0AwkZpMSp32sxDv7/snq8VrkKzA4jG1JeRL82bA0Rftmh6t9jxlXGf1r0n84JW3jTSRrU2f+IVXL7rJAkYIESYIUz6R2Kg2GBgcvyh5hthdT1NyuRvNHF/jS6ggXT0rXFWrECB7+o1XnZ5joDgEcUpmSz758slxu4RgaR5uuxc0G64W/BjTWk+r2+WB8n0MdHo/zmdMzMlef0XPT7leMAvUM=";
+    private final String secretKey;
+
+    public JwtService(
+        @Value("${app.security.secret-key}") String secretKey
+    ) {
+        this.secretKey = secretKey;
+    }
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -70,7 +77,7 @@ public class JwtService {
     }
 
     private Key getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
+        byte[] keyBytes = Decoders.BASE64.decode(this.secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }
