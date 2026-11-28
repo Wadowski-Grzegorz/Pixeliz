@@ -56,7 +56,7 @@ Client-server architecture with a layered backend.
 ### Start
 Clone the repository and run the following command from its root directory:
 ```bash
-docker compose up --build -d
+docker compose --env-file .env.example up --build -d
 ```
 
 Open in web browser: http://localhost
