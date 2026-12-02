@@ -1,6 +1,5 @@
 package com.example.backend.service;
 
-import com.example.backend.dto.AuthResponseDTO;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.exception.UserAlreadyExistsException;
 import com.example.backend.exception.UserNotFoundException;
@@ -126,21 +125,27 @@ class UserServiceUnitTest {
                 .email("newEmail@email.com")
                 .password("newPassword")
                 .build();
-        String token = "newToken";
-        AuthResponseDTO authResponseDTO = new AuthResponseDTO(token);
+        final String token = "test-token";
+        final String encodedPassword = "encodedPassword";
         given(userRepository.save(any(User.class))).willReturn(user);
         given(jwtService.generateToken(any(User.class))).willReturn(token);
         given(userRepository.findByEmail(anyString())).willReturn(Optional.empty());
         given(userRepository.findByName(anyString())).willReturn(Optional.empty());
         given(userRepository.findByLogin(anyString())).willReturn(Optional.empty());
-        given(passwordEncoder.encode(anyString())).willReturn("encodedPassword");
+        given(passwordEncoder.encode(anyString())).willReturn(encodedPassword);
 
         // action
-        AuthResponseDTO returned = userService.createUser(uDto);
+        String returned = userService.createUser(uDto);
 
         // verify
-        assertThat(returned).isEqualTo(authResponseDTO);
-        verify(userRepository, times(1)).save(any(User.class));
+        assertThat(returned).isEqualTo(token);
+        verify(userRepository, times(1)).save(
+                argThat(savedUser -> 
+                        savedUser.getName().equals(uDto.getName()) &&
+                        savedUser.getLogin().equals(uDto.getLogin()) &&
+                        savedUser.getEmail().equals(uDto.getEmail()) &&
+                        savedUser.getPassword().equals(encodedPassword))
+        );
     }
 
     @Test
@@ -275,20 +280,29 @@ class UserServiceUnitTest {
                 .email(uDto.getEmail())
                 .password(uDto.getPassword())
                 .build();
-        String token = "I am a token";
+        String token = "test-token";
+        String encodedPassword = "encodedPassword";
         given(userRepository.findById(id)).willReturn(Optional.of(user));
         given(userRepository.findByEmail(user.getEmail())).willReturn(Optional.of(user));
         given(userRepository.findByName(uDto.getName())).willReturn(Optional.empty());
         given(userRepository.findByLogin(uDto.getLogin())).willReturn(Optional.empty());
         given(userRepository.findByEmail(uDto.getEmail())).willReturn(Optional.empty());
         given(userRepository.save(any(User.class))).willReturn(newUser);
+        given(passwordEncoder.encode(uDto.getPassword())).willReturn(encodedPassword);
         given(jwtService.generateToken(any(User.class))).willReturn(token);
 
         // action
-        AuthResponseDTO authToken = userService.updateUser(id, uDto, username, isAdmin);
+        String response = userService.updateUser(id, uDto, username, isAdmin);
 
         // verify
-        assertThat(authToken.getToken()).isNotEmpty();
+        assertThat(response).isEqualTo(token);
+        verify(userRepository, times(1)).save(
+                argThat(savedUser -> 
+                        savedUser.getName().equals(uDto.getName()) &&
+                        savedUser.getLogin().equals(uDto.getLogin()) &&
+                        savedUser.getEmail().equals(uDto.getEmail()) &&
+                        savedUser.getPassword().equals(encodedPassword))
+        );
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.example.backend.integration;
 
-
+import com.example.backend.config.CookieProperties;
 import com.example.backend.dto.LoginDTO;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.model.SecurityRole;
@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -23,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@EnableConfigurationProperties(CookieProperties.class)
 public class AuthControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
@@ -35,6 +37,9 @@ public class AuthControllerIntegrationTest {
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @Autowired
+    CookieProperties cookieProperties;
 
     private User user;
 
@@ -53,7 +58,7 @@ public class AuthControllerIntegrationTest {
     }
 
     @Test
-    void login_ValidInput_ReturnsToken() throws Exception {
+    void login_ValidInput_ReturnsCookie() throws Exception {
         // precondition
         LoginDTO loginDTO = LoginDTO
                 .builder()
@@ -68,7 +73,7 @@ public class AuthControllerIntegrationTest {
 
         // verify
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isNotEmpty());
+                .andExpect(cookie().exists(cookieProperties.name()));
     }
 
     @Test
@@ -128,7 +133,7 @@ public class AuthControllerIntegrationTest {
 
 
     @Test
-    void register_ValidInput_ReturnsToken() throws Exception {
+    void register_ValidInput_ReturnsCookie() throws Exception {
         // precondition
         UserDTO userDTO = UserDTO
                 .builder()
@@ -145,7 +150,7 @@ public class AuthControllerIntegrationTest {
 
         // verify
         response.andExpect(status().isCreated())
-                .andExpect(jsonPath("$.token").isNotEmpty());
+                .andExpect(cookie().exists(cookieProperties.name()));
     }
 
     @Test
