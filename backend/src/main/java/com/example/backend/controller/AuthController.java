@@ -1,19 +1,23 @@
 package com.example.backend.controller;
 
-import com.example.backend.dto.AuthResponseDTO;
 import com.example.backend.dto.LoginDTO;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.exception.ApiExceptionResponse;
 import com.example.backend.service.UserService;
+import com.example.backend.service.CookieFactory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,9 +28,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final UserService userService;
+    private final CookieFactory cookieFactory;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, CookieFactory cookieFactory) {
         this.userService = userService;
+        this.cookieFactory = cookieFactory;
     }
 
     @Operation(
@@ -37,10 +43,13 @@ public class AuthController {
             @ApiResponse(
                     responseCode = "204",
                     description = "User created successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = AuthResponseDTO.class)
-                    )
+                    headers = {
+                        @Header(
+                        name = "Set-Cookie", 
+                        description = "JWT token cookie",
+                        schema = @Schema(type = "string")
+                        )
+                    }
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -63,9 +72,11 @@ public class AuthController {
             )
     })
     @PostMapping("/register")
-    public ResponseEntity<AuthResponseDTO> register(@RequestBody @Valid UserDTO userDTO){
-        AuthResponseDTO response = userService.createUser(userDTO);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    public ResponseEntity<Void> register(@RequestBody @Valid UserDTO userDTO){
+        ResponseCookie cookie = cookieFactory.createAccessTokenCookie(userService.createUser(userDTO));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
     }
 
     @Operation(
@@ -76,10 +87,13 @@ public class AuthController {
             @ApiResponse(
                     responseCode = "200",
                     description = "Successful login",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = AuthResponseDTO.class)
-                    )
+                    headers = {
+                        @Header(
+                        name = "Set-Cookie", 
+                        description = "JWT token cookie",
+                        schema = @Schema(type = "string")
+                        )
+                    }
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -102,8 +116,10 @@ public class AuthController {
             )
     })
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> login(@RequestBody @Valid LoginDTO loginDTO){
-        AuthResponseDTO response = userService.login(loginDTO);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+    public ResponseEntity<Void> login(@RequestBody @Valid LoginDTO loginDTO){
+        ResponseCookie cookie = cookieFactory.createAccessTokenCookie(userService.login(loginDTO));
+        return ResponseEntity.status(HttpStatus.OK)
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
     }
 }

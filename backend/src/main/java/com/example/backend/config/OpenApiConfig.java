@@ -24,12 +24,11 @@ import io.swagger.v3.oas.annotations.servers.Server;
     }
 )
 @SecurityScheme(
-        name = "bearerAuth",
-        description = "JWT authorization",
-        scheme = "bearer",
-        type = SecuritySchemeType.HTTP,
-        bearerFormat = "JWT",
-        in = SecuritySchemeIn.HEADER
+        name = "cookieAuth",
+        description = "JWT authorization using cookies",
+        type = SecuritySchemeType.APIKEY,
+        in = SecuritySchemeIn.COOKIE,
+        paramName = "access_token"
 )
 public class OpenApiConfig {
 }

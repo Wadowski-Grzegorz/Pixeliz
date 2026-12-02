@@ -85,20 +85,16 @@ public class UserService {
         return getUserByEmail(username);
     }
 
-    public AuthResponseDTO createUser(UserDTO userDTO){
+    public String createUser(UserDTO userDTO){
         User user = dtoToUser(userDTO);
         verifyUserCredentials(user);
         user.setUserStatistics(new UserStatistics());
         user.setSecurityRole(SecurityRole.USER);
         userRepository.save(user);
-        var jwtToken = jwtService.generateToken(user);
-        return AuthResponseDTO
-                .builder()
-                .token(jwtToken)
-                .build();
+        return jwtService.generateToken(user);
     }
 
-    public AuthResponseDTO login(LoginDTO loginDTO){
+    public String login(LoginDTO loginDTO){
         if((loginDTO.getLogin() == null || loginDTO.getLogin().isEmpty())
                 && (loginDTO.getEmail() == null || loginDTO.getEmail().isEmpty())){
             throw new InvalidDataException("Provide login or email with password");
@@ -112,11 +108,7 @@ public class UserService {
         );
         var user = userRepository.findByEmail(loginDTO.getEmail())
                 .orElseThrow(() -> new UserNotFoundException(Map.of("emailLogin", loginDTO.getEmail())));
-        var jwtToken = jwtService.generateToken(user);
-        return AuthResponseDTO
-                .builder()
-                .token(jwtToken)
-                .build();
+        return jwtService.generateToken(user);
     }
 
     public List<User> getUsers(){
@@ -133,7 +125,7 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    public AuthResponseDTO updateUser(Long id, UserDTO userDTO, String username, boolean isAdmin){
+    public String updateUser(Long id, UserDTO userDTO, String username, boolean isAdmin){
         // update what is present
         User user = getUser(id);
 
@@ -165,11 +157,7 @@ public class UserService {
 
         userRepository.save(user);
 
-        var jwtToken = jwtService.generateToken(user);
-        return AuthResponseDTO
-                .builder()
-                .token(jwtToken)
-                .build();
+        return jwtService.generateToken(user);
     }
 
     private void verifyUserCredentials(User user){
