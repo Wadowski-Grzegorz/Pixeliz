@@ -2,9 +2,13 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../Auth/AuthProvider';
 
 export const ProtectedRoutes = () => {
-    const { token } = useAuth();
+    const { isAuthenticated, loadingAuth } = useAuth();
     
-    if(!token){
+    if(loadingAuth){
+        return <div>Loading...</div>
+    }
+
+    if(!isAuthenticated){
         return <Navigate to="/login"/>
     }
 

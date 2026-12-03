@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useAuth } from "./AuthProvider";
 
 const Register = () =>{
-    const { setToken } = useAuth();
+    const { setIsAuthenticated } = useAuth();
 
     const [credentials, setCredentials] = useState({
         name: "",
@@ -27,8 +27,7 @@ const Register = () =>{
                 email: false
             });
             const response = await axios.post(`/api/auth/register`, credentials);
-            setToken(response.data.token);
-            
+            setIsAuthenticated(true);
         } catch(error){
             if(error.status === 409){
                 setInvalidCredentialsType((prev) =>({

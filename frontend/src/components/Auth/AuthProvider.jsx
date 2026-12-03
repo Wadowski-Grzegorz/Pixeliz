@@ -4,33 +4,41 @@ import axios from 'axios';
 const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
-    const [token, setToken_] = useState(localStorage.getItem("token"));
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [loadingAuth, setLoadingAuth] = useState(true);
     const [userName, setUserName] = useState("");
 
-    const setToken = (newToken) => {
-        setToken_(newToken);
-    }
+    useEffect(() => {
+        const checkSession = async () => {
+            try{
+                await axios.get('/api/user/summary');
+                setIsAuthenticated(true);
+            } catch(error){
+                setIsAuthenticated(false);
+            } finally{
+                setLoadingAuth(false);
+            }
+        }
+
+        checkSession();
+    }, []);
 
     useEffect(() => {
-        if(token){
-            axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-            localStorage.setItem('token', token);
-            setUserSummary();
-        } else{
-            delete axios.defaults.headers.common["Authorization"];
-            localStorage.removeItem('token');
+        const setUserSummary = async () => {
+            try{
+                const response = await axios.get('/api/user/summary');
+                setUserName(response.data.name);
+            }
+            catch(error){
+                console.error('Get user summary error', error);
+                setIsAuthenticated(false);
+            }
         }
-    }, [token]);
 
-    const setUserSummary = async () => {
-        try{
-            const response = await axios.get('/api/user/summary');
-            setUserName(response.data.name);
+        if(isAuthenticated){
+            setUserSummary();
         }
-        catch(error){
-            console.error('Get user summary error', error);
-        }
-    }
+    }, [isAuthenticated]);
 
     const logout = () => {
         setToken(null);
@@ -39,12 +47,13 @@ const AuthProvider = ({ children }) => {
 
     const contextValue = useMemo(
         () => ({
-            token,
-            setToken,
+            isAuthenticated,
+            setIsAuthenticated,
+            loadingAuth,
             userName,
             logout
         }),
-        [token, userName]
+        [isAuthenticated, loadingAuth, userName]
     );
 
     return(

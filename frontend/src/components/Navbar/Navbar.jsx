@@ -11,7 +11,7 @@ function Navbar(){
         setFormSeen(!formSeen);
     };
 
-    const { token, userName, logout } = useAuth();
+    const { isAuthenticated, userName, logout } = useAuth();
 
     return(
         <>
@@ -30,7 +30,7 @@ function Navbar(){
 
                 <div className="flex flex-row justify-between gap-4">
                     <Link to="/resources">Resources</Link>
-                    { token ? (
+                    { isAuthenticated ? (
                         <button onClick={logout} className="font-bold">Logout</button>
                     ) : (
                         <>
