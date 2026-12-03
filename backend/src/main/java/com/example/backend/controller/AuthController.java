@@ -122,4 +122,29 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .build();
     }
+
+    @Operation(
+            summary = "Logout from application",
+            description = "Invalidates the current session and removes the JWT token cookie"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Successful logout",
+                    headers = {
+                        @Header(
+                        name = "Set-Cookie", 
+                        description = "Empty JWT token cookie",
+                        schema = @Schema(type = "string")
+                        )
+                    }
+            )
+    })
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(){
+        ResponseCookie cookie = cookieFactory.deleteAccessTokenCookie();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
+    }
 }

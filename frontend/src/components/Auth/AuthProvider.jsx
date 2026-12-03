@@ -40,9 +40,14 @@ const AuthProvider = ({ children }) => {
         }
     }, [isAuthenticated]);
 
-    const logout = () => {
-        setToken(null);
-        setUserName("");
+    const logout = async () => {
+        try{
+            const response = await axios.post('/api/auth/logout');
+            setIsAuthenticated(false);
+            setUserName("");
+        } catch(error){
+            console.error('Logout error', error);
+        }
     }
 
     const contextValue = useMemo(
