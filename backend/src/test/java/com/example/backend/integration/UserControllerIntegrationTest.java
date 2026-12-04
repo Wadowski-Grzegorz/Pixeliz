@@ -1,6 +1,7 @@
 package com.example.backend.integration;
 
 
+import com.example.backend.config.CookieProperties;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.model.SecurityRole;
 import com.example.backend.model.User;
@@ -9,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
+@EnableConfigurationProperties(CookieProperties.class)
 class UserControllerIntegrationTest {
 
     @Autowired
@@ -39,6 +42,9 @@ class UserControllerIntegrationTest {
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @Autowired
+    CookieProperties cookieProperties;
 
     private User user;
 
@@ -129,7 +135,7 @@ class UserControllerIntegrationTest {
 
         // verify
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").exists());
+                .andExpect(cookie().exists(cookieProperties.name()));
     }
 
     @Test

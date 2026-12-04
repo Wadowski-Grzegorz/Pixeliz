@@ -8,7 +8,7 @@ import { useAuth } from "../Auth/AuthProvider";
 const PixelResources = () =>{
 
     const [drawings, setDrawings] = useState([]);
-    const { token } = useAuth();
+    const { isAuthenticated } = useAuth();
 
     const fetchDrawings = () =>{
         axios.get(`/api/drawing/me`)
@@ -19,10 +19,10 @@ const PixelResources = () =>{
     };
 
     useEffect(() =>{
-        if(token){
+        if(isAuthenticated){
             fetchDrawings();
         }
-    }, []);
+    }, [isAuthenticated]);
 
     return(
         <>

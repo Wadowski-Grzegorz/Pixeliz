@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/user/stats")
 @CrossOrigin(origins = "http://localhost:5173")
 @Tag(name = "Statistics")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "cookieAuth")
 public class UserStatisticsController {
 
     private final UserStatisticsService userStatisticsService;

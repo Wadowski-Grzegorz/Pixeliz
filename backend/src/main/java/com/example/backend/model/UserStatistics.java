@@ -20,6 +20,7 @@ public class UserStatistics {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Builder.Default
     @Column(nullable = false)
     private Long click_count = 0L;
 

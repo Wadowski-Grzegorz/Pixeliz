@@ -28,7 +28,7 @@ import java.util.List;
 @RequestMapping("/api/drawing")
 @CrossOrigin(origins = "http://localhost:5173")
 @Tag(name = "Drawing")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "cookieAuth")
 public class DrawingController {
 
     private final DrawingService drawingService;

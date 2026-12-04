@@ -4,7 +4,7 @@ import { useAuth } from "./AuthProvider";
 
 const Login = () =>{
 
-    const { setToken } = useAuth();
+    const { setIsAuthenticated } = useAuth();
 
     const [credentials, setCredentials] = useState({
         email: "",
@@ -18,7 +18,7 @@ const Login = () =>{
         try{
             setInvalidCredentials(false);
             const response = await axios.post(`/api/auth/login`, credentials);
-            setToken(response.data.token);
+            setIsAuthenticated(true);
         } catch(error){
             if(error.status === 401){
                 setInvalidCredentials(true);

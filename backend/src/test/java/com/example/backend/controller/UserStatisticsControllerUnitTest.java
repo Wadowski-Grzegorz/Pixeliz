@@ -1,5 +1,6 @@
 package com.example.backend.controller;
 
+import com.example.backend.config.CookieProperties;
 import com.example.backend.model.UserStatistics;
 import com.example.backend.service.JwtService;
 import com.example.backend.service.UserStatisticsService;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = {UserStatisticsController.class})
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc(addFilters = false)
+@EnableConfigurationProperties(CookieProperties.class)
 public class UserStatisticsControllerUnitTest {
 
     @Autowired

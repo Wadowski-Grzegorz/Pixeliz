@@ -15,7 +15,7 @@ const PixelDraw = () => {
 
     const location = useLocation();
     const { id } = useParams();
-    const { token } = useAuth();
+    const { isAuthenticated } = useAuth();
 
     const [row, setRow] = useState(location.state?.sizeX || 30);
     const [column, setColumn] = useState(location.state?.sizeY || 30);
@@ -51,12 +51,12 @@ const PixelDraw = () => {
     }, []);
 
     useEffect(() => {
-        if(token){
+        if(isAuthenticated){
             setSaveNamePlaceholder("Name your drawing");
         } else{
             setSaveNamePlaceholder("Only for logged in users");
         }
-    }, [token])
+    }, [isAuthenticated])
 
     const drawPixels = () =>{
         const ctx = contextRef.current;
@@ -109,7 +109,7 @@ const PixelDraw = () => {
     };
 
     const handleMouseDown = (event) => {
-        if(token){
+        if(isAuthenticated){
             clickDrawingStat();
         }
         setIsDrawing(true);
@@ -185,7 +185,7 @@ const PixelDraw = () => {
     }
 
     const saveOrUpdateDrawing = async () => {
-        if(!token){
+        if(!isAuthenticated){
             setSaveDenyLogin(true);
             return;
         }
@@ -267,14 +267,14 @@ const PixelDraw = () => {
                     <button onClick={saveOrUpdateDrawing}>Save drawing</button>
                 </div>
             
-                { token && (
+                { isAuthenticated && (
                     <div className="border-t-1 border-myBack pt-2">
                         <RoleAdd drawingId={drawingId} incAddedFlag={incAddedFlag}/>
                     </div>
                 )}
             </div>
 
-            { token && (
+            { isAuthenticated && (
                 <div className="flex justify-between w-full mt-30 px-5 gap-5">
                     <div className="flex flex-row items-center">
                         <Contributors drawingId={drawingId} reload={addedFlag}/>

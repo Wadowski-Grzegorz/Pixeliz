@@ -1,21 +1,25 @@
 package com.example.backend.controller;
 
-import com.example.backend.dto.AuthResponseDTO;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.exception.ApiExceptionResponse;
 import com.example.backend.model.User;
 import com.example.backend.service.UserService;
+import com.example.backend.service.CookieFactory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,13 +32,15 @@ import java.util.List;
 @RequestMapping("/api/user")
 @CrossOrigin(origins = "http://localhost:5173")
 @Tag(name = "User")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "cookieAuth")
 public class UserController {
 
     private final UserService userService;
+    private final CookieFactory cookieFactory;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, CookieFactory cookieFactory) {
         this.userService = userService;
+        this.cookieFactory = cookieFactory;
     }
 
     @Operation(
@@ -175,17 +181,20 @@ public class UserController {
 
     @Operation(
             summary = "Update specific user",
-            description = "Update only provided fields of specific user, returns jwt token."
+            description = "Update only provided fields of specific user, returns access cookie."
             + "Users can update only their data. Admin can edit any user"
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
                     description = "Successfully updated user",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = AuthResponseDTO.class)
-                    )
+                    headers = {
+                        @Header(
+                        name = "Set-Cookie", 
+                        description = "JWT token cookie",
+                        schema = @Schema(type = "string")
+                        )
+                    }
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -218,7 +227,7 @@ public class UserController {
             )
     })
     @PutMapping("/{id}")
-    public ResponseEntity<AuthResponseDTO> updateUser(
+    public ResponseEntity<Void> updateUser(
             @Parameter(description = "ID of the user to update")
             @PathVariable Long id,
             @RequestBody @Validated(UserDTO.Update.class) UserDTO userDTO
@@ -228,8 +237,10 @@ public class UserController {
         boolean isAdmin = authentication.getAuthorities().stream()
                         .anyMatch(r -> r.getAuthority().equals("ROLE_ADMIN"));
 
-        AuthResponseDTO update = userService.updateUser(id, userDTO, username, isAdmin);
-        return new ResponseEntity<>(update, HttpStatus.OK);
+        ResponseCookie cookie = cookieFactory.createAccessTokenCookie(userService.updateUser(id, userDTO, username, isAdmin));
+        return ResponseEntity.status(HttpStatus.OK)
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
     }
 
     @Operation(

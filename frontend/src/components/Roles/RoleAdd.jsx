@@ -12,7 +12,7 @@ const RoleAdd = ({ drawingId, incAddedFlag}) => {
     const [modalOpen, setModalOpen] = useState(false);
     const [userNotFound, setUserNotFound] = useState(false);
     const [rolePermissionDenyModerate, setRolePermissionDenyModerate] = useState(false);
-    const { token } = useAuth();
+    const { isAuthenticated } = useAuth();
 
 
     const getRoles = async () => {
@@ -46,10 +46,10 @@ const RoleAdd = ({ drawingId, incAddedFlag}) => {
     }
 
     useEffect(() => {
-        if(token){
+        if(isAuthenticated){
             getRoles();
         }
-    }, [token]);
+    }, [isAuthenticated]);
 
     const handleChange = (event) => {
         setFormData({ ...formData, [event.target.name]: event.target.value });

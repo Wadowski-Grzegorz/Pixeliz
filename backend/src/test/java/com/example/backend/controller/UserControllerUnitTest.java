@@ -1,23 +1,27 @@
 package com.example.backend.controller;
 
-import com.example.backend.dto.AuthResponseDTO;
+import com.example.backend.config.CookieProperties;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.model.SecurityRole;
 import com.example.backend.model.User;
+import com.example.backend.service.CookieFactory;
 import com.example.backend.service.JwtService;
 import com.example.backend.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -31,8 +35,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = {UserController.class})
-@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc(addFilters = false)
+@EnableConfigurationProperties(CookieProperties.class)
 class UserControllerUnitTest {
 
     @Autowired
@@ -41,8 +45,14 @@ class UserControllerUnitTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CookieProperties cookieProperties;
+
     @MockitoBean
     private UserService userService;
+    
+    @MockitoBean
+    private CookieFactory cookieFactory;
 
     @MockitoBean
     private JwtService jwtService;
@@ -67,6 +77,11 @@ class UserControllerUnitTest {
                 List.of(new SimpleGrantedAuthority("ROLE_USER"))
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -99,7 +114,7 @@ class UserControllerUnitTest {
     }
 
     @Test
-    void updateUser_IdExists_ReturnsUpdatedUser() throws Exception {
+    void updateUser_IdExists_ReturnsCookie() throws Exception {
         // precondition
         UserDTO uDto = UserDTO
                 .builder()
@@ -109,11 +124,13 @@ class UserControllerUnitTest {
                 .password("newPassword")
                 .build();
 
-        String token = "I am a token";
-        AuthResponseDTO authResponseDTO = new AuthResponseDTO(token);
+        String token = "test-token";
         given(userService.updateUser(
                 anyLong(), any(UserDTO.class), anyString(), anyBoolean()))
-                .willReturn(authResponseDTO);
+                .willReturn(token);
+        given(cookieFactory.createAccessTokenCookie(token))
+                .willReturn(ResponseCookie.from(
+                        cookieProperties.name(), token).build());
 
         // action
         ResultActions response = mockMvc.perform(put("/api/user/{id}", user.getId())
@@ -122,7 +139,7 @@ class UserControllerUnitTest {
 
         // verify
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value(token));
+                .andExpect(cookie().exists(cookieProperties.name()));
     }
 
     @Test
