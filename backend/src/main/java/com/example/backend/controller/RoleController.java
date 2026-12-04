@@ -22,7 +22,7 @@ import java.util.List;
 @RequestMapping("/api/role")
 @CrossOrigin(origins = "http://localhost:5173")
 @Tag(name = "Role")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "cookieAuth")
 public class RoleController {
 
     private final RoleService roleService;

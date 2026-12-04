@@ -32,7 +32,7 @@ import java.util.List;
 @RequestMapping("/api/user")
 @CrossOrigin(origins = "http://localhost:5173")
 @Tag(name = "User")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "cookieAuth")
 public class UserController {
 
     private final UserService userService;

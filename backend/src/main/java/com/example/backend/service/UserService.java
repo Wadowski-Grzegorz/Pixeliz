@@ -1,6 +1,5 @@
 package com.example.backend.service;
 
-import com.example.backend.dto.AuthResponseDTO;
 import com.example.backend.dto.LoginDTO;
 import com.example.backend.dto.UserDTO;
 import com.example.backend.exception.InvalidDataException;
