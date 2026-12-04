@@ -27,6 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final CookieProperties cookieProperties;
+    private final ObjectMapper objectMapper;
 
     @Override
     protected void doFilterInternal(
@@ -54,17 +55,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-            filterChain.doFilter(request, response);
         
         } catch (ExpiredJwtException ex) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
             response.getWriter().write(
-                    new ObjectMapper().writeValueAsString(
+                    objectMapper.writeValueAsString(
                             new ApiExceptionResponse(ex.getMessage(), HttpServletResponse.SC_UNAUTHORIZED)
                     )
             );
+            return;
         }
+
+        filterChain.doFilter(request, response);
     }
 
     private String extractTokenFromCookie(HttpServletRequest request) {
@@ -81,7 +84,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return "POST".equalsIgnoreCase(request.getMethod())
-            && "/api/auth/logout".equals(request.getServletPath());
+        String path = request.getServletPath();
+        return path.equals("/api/auth") || path.startsWith("/api/auth/");
     }
 }
