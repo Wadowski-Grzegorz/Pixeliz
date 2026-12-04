@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -68,6 +69,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/login")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(loginDTO)));
 
@@ -86,6 +88,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/login")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(loginDTO)));
 
@@ -104,6 +107,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/login")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(loginDTO)));
 
@@ -123,6 +127,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/login")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(loginDTO)));
 
@@ -145,6 +150,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/register")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDTO)));
 
@@ -162,6 +168,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/register")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDTO)));
 
@@ -183,6 +190,7 @@ public class AuthControllerIntegrationTest {
 
         // action
         ResultActions response = mockMvc.perform(post("/api/auth/register")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDTO)));
 
