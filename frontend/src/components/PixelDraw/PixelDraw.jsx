@@ -41,7 +41,6 @@ const PixelDraw = () => {
     useEffect(() => {
         drawPixels();
         drawGrid();
-        setRedraw(false);
     }, [redraw]);
 
     useEffect(() => {
@@ -175,7 +174,7 @@ const PixelDraw = () => {
             setRow(data.drawing.size_x);
             setColumn(data.drawing.size_y);
             setDrawingId(data.drawing.id);
-            setRedraw(true);
+            setRedraw(redraw => !redraw);
         } catch(error){
             console.error('Error while loading drawing:', error);
         }
