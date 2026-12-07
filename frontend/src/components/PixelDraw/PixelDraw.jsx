@@ -9,9 +9,9 @@ const PIXEL_SIZE = 15;
 const COLORS = ['#000000', '#FFFFFF', '#964B00', '#6B1D8C', '#1DEB1A', '#0C16C9', '#CADB0F', '#DB0416']
 
 const PixelDraw = () => {
-    const contextRef = useRef(null);
-    const pixelsRef = useRef(null);
-    const gridRef = useRef(null);
+    const dataDrawingRef = useRef(null);
+    const canvasDrawingRef = useRef(null);
+    const canvasGridRef = useRef(null);
 
     const location = useLocation();
     const { id } = useParams();
@@ -20,7 +20,6 @@ const PixelDraw = () => {
     const [row, setRow] = useState(location.state?.sizeX || 30);
     const [column, setColumn] = useState(location.state?.sizeY || 30);
 
-    const [pixels, setPixels] = useState(Array(row * column).fill('#FFFFFF')); // drawing of colored pixels
     const [currentColor, setCurrentColor] = useState('#FFFFFF');
     const [isDrawing, setIsDrawing] = useState(false);
 
@@ -35,10 +34,11 @@ const PixelDraw = () => {
 
     const [saveNamePlaceholder, setSaveNamePlaceholder] = useState("");
 
+    if (!dataDrawingRef.current) {
+        dataDrawingRef.current = Array(row * column).fill('#FFFFFF');
+    }
+
     useEffect(() => {
-        const ctx = pixelsRef.current.getContext("2d");
-        contextRef.current = ctx;
-        
         drawPixels();
         drawGrid();
         setRedraw(false);
@@ -59,17 +59,17 @@ const PixelDraw = () => {
     }, [isAuthenticated])
 
     const drawPixels = () =>{
-        const ctx = contextRef.current;
+        const ctx = canvasDrawingRef.current.getContext("2d");
         for(let x = 0; x < row; x++){
             for(let y = 0; y < column; y++){
-                ctx.fillStyle = pixels[y * row + x];
+                ctx.fillStyle = dataDrawingRef.current[y * row + x];
                 ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
             }    
         }
     }
 
     const drawGrid = () =>{
-        const ctx = gridRef.current.getContext("2d");
+        const ctx = canvasGridRef.current.getContext("2d");
         ctx.strokeStyle = '#808080';
         
         for(let i = 0; i <= row; i++){
@@ -88,24 +88,21 @@ const PixelDraw = () => {
     };
 
     const paintPixel = (event) => {
-        const ctx = contextRef.current;
+        const ctx = canvasDrawingRef.current.getContext("2d");
         const {offsetX, offsetY} = event.nativeEvent;
         const x = Math.floor(offsetX / PIXEL_SIZE);
         const y = Math.floor(offsetY / PIXEL_SIZE);
 
-        const newPixels = [...pixels];
         const index = y * row + x;
         
-        if(pixels[index] === currentColor){
+        if(dataDrawingRef.current[index] === currentColor){
             return;
         }
 
-        newPixels[index] = currentColor;
+        dataDrawingRef.current[index] = currentColor;
         ctx.fillStyle = currentColor;
 
         ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
-
-        setPixels(newPixels);
     };
 
     const handleMouseDown = (event) => {
@@ -134,7 +131,7 @@ const PixelDraw = () => {
         try {
             const response = await axios.post('/api/drawing',
                 {
-                    pixels: pixels,
+                    pixels: dataDrawingRef.current,
                     name: drawingName,
                     size_x: row,
                     size_y: column
@@ -152,7 +149,7 @@ const PixelDraw = () => {
             setRolePermissionDenySave(false);
             const response = await axios.put(`/api/drawing/${id}`,
                 {
-                    pixels: pixels,
+                    pixels: dataDrawingRef.current,
                     name: drawingName
                 },
                 {headers: {"Content-Type": "application/json"}}
@@ -173,7 +170,7 @@ const PixelDraw = () => {
         try {
             const response = await axios.get(`/api/drawing/${id}`);
             const data = response.data;
-            setPixels(data.drawing.pixels);
+            dataDrawingRef.current = data.drawing.pixels;
             setDrawingName(data.drawing.name);
             setRow(data.drawing.size_x);
             setColumn(data.drawing.size_y);
@@ -213,7 +210,7 @@ const PixelDraw = () => {
         <div className="flex flex-col items-center justify-center relative">
             <div className="relative">
                 <canvas 
-                    ref={pixelsRef}
+                    ref={canvasDrawingRef}
                     height={column * PIXEL_SIZE}
                     width={row * PIXEL_SIZE}
                     onMouseDown={handleMouseDown}
@@ -224,7 +221,7 @@ const PixelDraw = () => {
                 />
 
                 <canvas 
-                    ref={gridRef}
+                    ref={canvasGridRef}
                     height={column * PIXEL_SIZE}
                     width={row * PIXEL_SIZE}
                     className="absolute top-0 left-0 z-[1] pointer-events-none"
