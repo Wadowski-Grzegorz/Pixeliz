@@ -17,14 +17,15 @@ const PixelDraw = () => {
     const { id } = useParams();
     const { isAuthenticated } = useAuth();
 
-    const [row, setRow] = useState(location.state?.sizeX || 30);
-    const [column, setColumn] = useState(location.state?.sizeY || 30);
+    const [drawingInfo, setDrawingInfo] = useState({
+        row: location.state?.sizeX || 30,
+        column: location.state?.sizeY || 30,
+        id: 0,
+        name: "",
+    });
 
     const [currentColor, setCurrentColor] = useState('#FFFFFF');
     const [isDrawing, setIsDrawing] = useState(false);
-
-    const [drawingId, setDrawingId] = useState(0);
-    const [drawingName, setDrawingName] = useState("");
 
     const [redraw, setRedraw] = useState(false);
 
@@ -35,7 +36,7 @@ const PixelDraw = () => {
     const [saveNamePlaceholder, setSaveNamePlaceholder] = useState("");
 
     if (!dataDrawingRef.current) {
-        dataDrawingRef.current = Array(row * column).fill('#FFFFFF');
+        dataDrawingRef.current = Array(drawingInfo.row * drawingInfo.column).fill('#FFFFFF');
     }
 
     useEffect(() => {
@@ -59,9 +60,9 @@ const PixelDraw = () => {
 
     const drawPixels = () =>{
         const ctx = canvasDrawingRef.current.getContext("2d");
-        for(let x = 0; x < row; x++){
-            for(let y = 0; y < column; y++){
-                ctx.fillStyle = dataDrawingRef.current[y * row + x];
+        for(let x = 0; x < drawingInfo.row; x++){
+            for(let y = 0; y < drawingInfo.column; y++){
+                ctx.fillStyle = dataDrawingRef.current[y * drawingInfo.row + x];
                 ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
             }    
         }
@@ -71,17 +72,17 @@ const PixelDraw = () => {
         const ctx = canvasGridRef.current.getContext("2d");
         ctx.strokeStyle = '#808080';
         
-        for(let i = 0; i <= row; i++){
+        for(let i = 0; i <= drawingInfo.row; i++){
             ctx.beginPath();
             ctx.moveTo(i * PIXEL_SIZE, 0);
-            ctx.lineTo(i * PIXEL_SIZE, column * PIXEL_SIZE);
+            ctx.lineTo(i * PIXEL_SIZE, drawingInfo.column * PIXEL_SIZE);
             ctx.stroke();
         }
 
-        for(let i = 0; i <= column; i++){
+        for(let i = 0; i <= drawingInfo.column; i++){
             ctx.beginPath();
             ctx.moveTo(0, i * PIXEL_SIZE);
-            ctx.lineTo(row * PIXEL_SIZE, i * PIXEL_SIZE);
+            ctx.lineTo(drawingInfo.row * PIXEL_SIZE, i * PIXEL_SIZE);
             ctx.stroke();
         }
     };
@@ -92,7 +93,7 @@ const PixelDraw = () => {
         const x = Math.floor(offsetX / PIXEL_SIZE);
         const y = Math.floor(offsetY / PIXEL_SIZE);
 
-        const index = y * row + x;
+        const index = y * drawingInfo.row + x;
         
         if(dataDrawingRef.current[index] === currentColor){
             return;
@@ -131,13 +132,13 @@ const PixelDraw = () => {
             const response = await axios.post('/api/drawing',
                 {
                     pixels: dataDrawingRef.current,
-                    name: drawingName,
-                    size_x: row,
-                    size_y: column
+                    name: drawingInfo.name,
+                    size_x: drawingInfo.row,
+                    size_y: drawingInfo.column
                 },
                 {headers: {"Content-Type": "application/json"}}
             );
-            setDrawingId(response.data.id);
+            setDrawingInfo(drawingInfo => ({...drawingInfo, id: response.data.id}));
         } catch(error){
             console.error('Error while saving drawing:', error);
         }
@@ -149,7 +150,7 @@ const PixelDraw = () => {
             const response = await axios.put(`/api/drawing/${id}`,
                 {
                     pixels: dataDrawingRef.current,
-                    name: drawingName
+                    name: drawingInfo.name
                 },
                 {headers: {"Content-Type": "application/json"}}
             );
@@ -170,10 +171,12 @@ const PixelDraw = () => {
             const response = await axios.get(`/api/drawing/${id}`);
             const data = response.data;
             dataDrawingRef.current = data.drawing.pixels;
-            setDrawingName(data.drawing.name);
-            setRow(data.drawing.size_x);
-            setColumn(data.drawing.size_y);
-            setDrawingId(data.drawing.id);
+            setDrawingInfo({
+                id: data.drawing.id,
+                name: data.drawing.name,
+                row: data.drawing.size_x,
+                column: data.drawing.size_y,
+            });
             setRedraw(redraw => !redraw);
         } catch(error){
             console.error('Error while loading drawing:', error);
@@ -186,8 +189,8 @@ const PixelDraw = () => {
             return;
         }
 
-        if(drawingId > 0){
-            updateDrawing(drawingId);
+        if(drawingInfo.id > 0){
+            updateDrawing(drawingInfo.id);
         }else{
             saveDrawing();
         }
@@ -210,8 +213,8 @@ const PixelDraw = () => {
             <div className="relative">
                 <canvas 
                     ref={canvasDrawingRef}
-                    height={column * PIXEL_SIZE}
-                    width={row * PIXEL_SIZE}
+                    height={drawingInfo.column * PIXEL_SIZE}
+                    width={drawingInfo.row * PIXEL_SIZE}
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={handleMouseUp}
@@ -221,8 +224,8 @@ const PixelDraw = () => {
 
                 <canvas 
                     ref={canvasGridRef}
-                    height={column * PIXEL_SIZE}
-                    width={row * PIXEL_SIZE}
+                    height={drawingInfo.column * PIXEL_SIZE}
+                    width={drawingInfo.row * PIXEL_SIZE}
                     className="absolute top-0 left-0 z-[1] pointer-events-none"
                 />
             </div>
@@ -256,8 +259,8 @@ const PixelDraw = () => {
                 <div className="flex flex-row gap-2 pb-1">
                     <input
                         type="text"
-                        value={drawingName}
-                        onChange={(e) => setDrawingName(e.target.value)}
+                        value={drawingInfo.name}
+                        onChange={(e) => setDrawingInfo({...drawingInfo, name: e.target.value})}
                         className="!mt-0"
                         placeholder={saveNamePlaceholder}/>
                     <button onClick={saveOrUpdateDrawing}>Save drawing</button>
@@ -265,7 +268,7 @@ const PixelDraw = () => {
             
                 { isAuthenticated && (
                     <div className="border-t-1 border-myBack pt-2">
-                        <RoleAdd drawingId={drawingId} incAddedFlag={incAddedFlag}/>
+                        <RoleAdd drawingId={drawingInfo.id} incAddedFlag={incAddedFlag}/>
                     </div>
                 )}
             </div>
@@ -273,7 +276,7 @@ const PixelDraw = () => {
             { isAuthenticated && (
                 <div className="flex justify-between w-full mt-30 px-5 gap-5">
                     <div className="flex flex-row items-center">
-                        <Contributors drawingId={drawingId} reload={addedFlag}/>
+                        <Contributors drawingId={drawingInfo.id} reload={addedFlag}/>
                     </div>
                 </div>
             )}
