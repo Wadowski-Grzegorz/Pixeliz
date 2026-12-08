@@ -2,32 +2,42 @@
 
 @import "tailwindcss";
 
-body {
-  @apply bg-myMainBack m-0 h-full text-[14px] text-myTextLight font-[inter];
-}
+@layer base {
+  body {
+    @apply bg-myMainBack m-0 h-full text-[14px] text-myTextLight font-[inter];
+  }
 
-a{
-    @apply text-myTextLight font-bold
-}
+  a {
+    @apply text-myTextLight font-bold;
+  }
 
-button{
-    @apply text-myTextLight cursor-pointer border border-myFinish rounded-md px-1 py-0.5 inline-flex items-center justify-center self-center
-}
+  button {
+    @apply text-myTextLight cursor-pointer border border-myFinish rounded-md px-1 py-0.5 inline-flex items-center justify-center self-center;
+  }
 
-form{
-    @apply flex flex-col
-}
+  form {
+    @apply flex flex-col;
+  }
 
-label{
-    @apply flex flex-col my-2
-}
+  label {
+    @apply flex flex-col my-2;
+  }
 
-input{
-    @apply bg-myBack rounded-sm mt-1 p-1 text-myTextHeavy
-}
+  input {
+    @apply bg-myBack rounded-sm mt-1 p-1 text-myTextHeavy;
+  }
 
-h1{
-    @apply text-xl
+  h1 {
+    @apply text-xl;
+  }
+
+  ul {
+    @apply [&>li:first-child>button]:rounded-t-sm [&>li:last-child>button]:rounded-b-sm;
+  }
+
+  ul > li > button {
+    @apply w-full justify-start text-left rounded-none border-none hover:bg-myBack;
+  }
 }
 
 @theme{

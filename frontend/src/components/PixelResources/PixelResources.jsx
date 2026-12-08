@@ -1,19 +1,43 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useRef} from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsisVertical, faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../Auth/AuthProvider";
 
 const PixelResources = () =>{
 
-    const [drawings, setDrawings] = useState([]);
+    const [drawingsRoles, setDrawingsRoles] = useState([]);
     const { isAuthenticated } = useAuth();
+    const [contextMenu, setContextMenu] = useState({ 
+        visible: false, 
+        x: 0, 
+        y: 0,
+        drawingId: null,
+        canDelete: false,
+    });
+    const contextMenuRef = useRef(null);
+
+    useEffect(() => {
+        if (!contextMenu.visible) return;
+        
+        const handleClickOutside = (event) => {
+            if (contextMenuRef.current && !contextMenuRef.current.contains(event.target)) {
+                setContextMenu({ ...contextMenu, visible: false });
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        }
+    }, [contextMenu.visible])
 
     const fetchDrawings = () =>{
         axios.get(`/api/drawing/me`)
             .then(response =>{
-                setDrawings(response.data)
+                setDrawingsRoles(response.data)
             })
             .catch(error => console.error('Error fetching drawings.', error));
     };
@@ -23,6 +47,19 @@ const PixelResources = () =>{
             fetchDrawings();
         }
     }, [isAuthenticated]);
+
+    const deleteDrawing = async (id) => {
+        try {
+            await axios.delete(`/api/drawing/${id}`);
+            setDrawingsRoles(dr => dr.filter(ob => ob.drawing.id !== id));
+        } catch(error) {
+            console.error('Error deleting a drawing.', error);
+        }
+    }
+
+    const closeContextMenu = () => {
+        setContextMenu(current => ({ ...current, visible: false }));
+    }
 
     return(
         <>
@@ -36,26 +73,69 @@ const PixelResources = () =>{
 
             <div className="flex flex-wrap gap-x-8 gap-y-4 px-4">
                 {
-                    drawings.map((ob) =>
-                        <Link 
-                            to={`/drawing/${ob.drawing.id}`} 
-                            key={ob.drawing.id} 
-                            className="block"
-                            state={{
-                                pixels: ob.drawing.pixels,
-                                sizeX: ob.drawing.size_x,
-                                sizeY: ob.drawing.size_y,
-                                name: ob.drawing.name,
-                                id: ob.drawing.id
-                            }}
-                        >
-                            <li className="list-none flex items-center justify-center bg-[#CCCCCC] rounded-lg text-[#494446] w-25 h-25 p-lg truncate break-words hover:bg-[#9b9a9a]">
-                                {ob.drawing.name || "drawing"}
-                            </li>
-                        </Link>
+                    drawingsRoles.map((ob) =>
+                        <div key={ob.drawing.id} className="relative">
+                            <Link 
+                                to={`/drawing/${ob.drawing.id}`}
+                                className="block"
+                                state={{
+                                    pixels: ob.drawing.pixels,
+                                    sizeX: ob.drawing.size_x,
+                                    sizeY: ob.drawing.size_y,
+                                    name: ob.drawing.name,
+                                    id: ob.drawing.id
+                                }}
+                            >
+                                <li className="list-none flex items-center justify-center bg-[#CCCCCC] rounded-lg text-[#494446] w-25 h-25 p-lg truncate break-words hover:bg-[#9b9a9a]">
+                                    {ob.drawing.name || "drawing"}
+                                </li>
+                            </Link>
+                            <button 
+                                className="absolute right-1 top-1 border-none" 
+                                onClick={(e) => {
+                                    setContextMenu({ 
+                                        visible: true, 
+                                        x: e.clientX, 
+                                        y: e.clientY, 
+                                        drawingId: ob.drawing.id,
+                                        canDelete: ob.role.delete,
+                                    })
+                                }}
+                            >
+                                <FontAwesomeIcon className= "text-myTextHeavy" icon={faEllipsisVertical} />
+                            </button>
+                        </div>
                     )
                 }
             </div>
+            {
+                contextMenu.visible && (
+                    <div 
+                        ref={contextMenuRef}
+                        className="absolute w-max shadow-md shadow-black/30 bg-[#524c42] rounded-sm" 
+                        style={{ top: contextMenu.y, left: contextMenu.x }}
+                    >
+                        <ul>
+                            {contextMenu.canDelete && <li>
+                                <button onClick={() => {
+                                    closeContextMenu();
+                                    deleteDrawing(contextMenu.drawingId);
+                                }}>
+                                    Delete
+                                </button>
+                            </li>}
+                            <li>
+                                <button onClick={() => {
+                                    window.open(`/drawing/${contextMenu.drawingId}`, '_blank', 'noopener,noreferrer');
+                                    closeContextMenu();
+                                }}>
+                                    Open in new tab
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                )
+            }
         </>
     );
 }
