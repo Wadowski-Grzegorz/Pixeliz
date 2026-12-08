@@ -14,7 +14,7 @@ const PixelDraw = () => {
     const canvasGridRef = useRef(null);
 
     const location = useLocation();
-    const { id } = useParams();
+    const { startDrawingId } = useParams();
     const { isAuthenticated } = useAuth();
 
     const [drawingInfo, setDrawingInfo] = useState({
@@ -45,8 +45,8 @@ const PixelDraw = () => {
     }, [redraw]);
 
     useEffect(() => {
-        if(id){
-            loadDrawing(id);
+        if(startDrawingId){
+            loadDrawing(startDrawingId);
         }
     }, []);
 
