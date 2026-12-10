@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsisVertical, faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../Auth/AuthProvider";
+import DrawingThumbnail from "./DrawingThumbnail"
 
 const PixelResources = () =>{
 
@@ -77,7 +78,7 @@ const PixelResources = () =>{
                         <div key={ob.drawing.id} className="relative">
                             <Link 
                                 to={`/drawing/${ob.drawing.id}`}
-                                className="block"
+                                className="block w-25"
                                 state={{
                                     pixels: ob.drawing.pixels,
                                     sizeX: ob.drawing.size_x,
@@ -86,9 +87,7 @@ const PixelResources = () =>{
                                     id: ob.drawing.id
                                 }}
                             >
-                                <li className="list-none flex items-center justify-center bg-[#CCCCCC] rounded-lg text-[#494446] w-25 h-25 p-lg truncate break-words hover:bg-[#9b9a9a]">
-                                    {ob.drawing.name || "drawing"}
-                                </li>
+                                <DrawingThumbnail drawing={ob.drawing}/>
                             </Link>
                             <button 
                                 className="absolute right-1 top-1 border-none" 
