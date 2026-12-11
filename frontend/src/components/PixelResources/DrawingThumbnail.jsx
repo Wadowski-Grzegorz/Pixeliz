@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import { createCanvasFromPixels, createUrlPng } from '../../utils/drawingUtils';
 
 const DrawingThumbnail = ({drawing}) => {
     const [url, setUrl] = useState(null);
@@ -21,6 +22,8 @@ const DrawingThumbnail = ({drawing}) => {
 
             objectUrl = url;
             setUrl(url);
+        }).catch(error => {
+            console.error('Error while creating drawing thumbnail:', error);
         });
 
         return () => {
@@ -32,21 +35,14 @@ const DrawingThumbnail = ({drawing}) => {
         };
     }, [drawing.pixels, drawing.size_x, drawing.size_y]);
 
-    function createThumbnail(pixels, sourceSizeX, sourceSizeY) {
-        const sourceCanvas = document.createElement('canvas');
-        const sourceCtx = sourceCanvas.getContext('2d');
-
-        [sourceCanvas.width, sourceCanvas.height] = [sourceSizeX, sourceSizeY]
-
-        pixels.forEach((color, index) => {
-            const x = index % sourceSizeX;
-            const y = Math.floor(index / sourceSizeX);
-            sourceCtx.fillStyle = color;
-            sourceCtx.fillRect(x, y, 1, 1);
-        });
-
+    async function createThumbnail(pixels, sourceSizeX, sourceSizeY) {
+        const sourceCanvas = createCanvasFromPixels(pixels, sourceSizeX, sourceSizeY);
         const output = document.createElement('canvas');
         const outputCtx = output.getContext('2d');
+
+        if (!outputCtx) {
+            throw new Error('Canvas 2D context is unavailable.');
+        }
 
         [output.width, output.height] = [THUMBNAIL_SIZE, THUMBNAIL_SIZE];
         outputCtx.imageSmoothingEnabled = false;
@@ -76,14 +72,7 @@ const DrawingThumbnail = ({drawing}) => {
             outputSizeY
         );
 
-        return new Promise((resolve, reject) => {
-            output.toBlob(
-                blob => blob
-                    ? resolve(URL.createObjectURL(blob))
-                    : reject(new Error('Thumbnail creation failed.')),
-                    'image/png'
-            )
-        });
+        return createUrlPng(output);
     }
 
     return (

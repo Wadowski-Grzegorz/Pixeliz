@@ -67,6 +67,21 @@ const PixelResources = () =>{
         setContextMenu(current => ({ ...current, visible: false }));
     }
 
+    const handleDownload = async () => {
+        try {
+            await downloadPixels(
+                contextMenu.pixels,
+                contextMenu.sizeX,
+                contextMenu.sizeY,
+                contextMenu.name
+            );
+        } catch (error) {
+            console.error('Error while downloading drawing:', error);
+        } finally {
+            closeContextMenu();
+        }
+    }
+
     return(
         <>
             <div className="flex flex-row justify-center gap-3 mb-5">
@@ -133,10 +148,7 @@ const PixelResources = () =>{
                                 </button>
                             </li>}
                             <li>
-                                <button onClick={() => {
-                                    downloadPixels(contextMenu.pixels, contextMenu.sizeX, contextMenu.sizeY, contextMenu.name);
-                                    closeContextMenu();
-                                }}>
+                                <button onClick={handleDownload}>
                                     Download
                                 </button>
                             </li>

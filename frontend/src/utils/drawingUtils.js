@@ -1,67 +1,85 @@
 
 export const downloadDrawing = async (drawing, filename='drawing') => {
-    try {
-        const url = await createUrlPNG(drawing);
-        const link = document.createElement('a');
+    const url = await createUrlPng(drawing);
+    let link;
 
+    try {
+        link = document.createElement('a');
         link.href = url;
         link.download = filename + '.png';
         document.body.appendChild(link);
         link.click();
-        link.remove();
-
+    } finally {
+        link?.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        return true;
-    } catch (error) {
-        console.error('Error while downloading drawing:', error);
-        return false;
     }
 }
 
 export const downloadPixels = async (pixels, width, height, filename='drawing') => {
-    try {
-        if (!Array.isArray(pixels) || !Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
-            throw new Error('Invalid pixel data.');
-        }
-
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) {
-            throw new Error('Canvas 2D context is unavailable.');
-        }
-
-        [canvas.width, canvas.height] = [width, height];
-
-        pixels.forEach((color, index) => {
-            const x = index % width;
-            const y = Math.floor(index / width);
-            if (y >= height) {
-                return;
-            }
-            ctx.fillStyle = color;
-            ctx.fillRect(x, y, 1, 1);
-        });
-
-        return await downloadDrawing(canvas, filename);
-    } catch (error) {
-        console.error('Error while downloading:', error);
-        return false;
-    }
+    const canvas = createCanvasFromPixels(pixels, width, height);
+    await downloadDrawing(canvas, filename);
 }
 
-export const createUrlPNG = (canvas) => {
+export const createCanvasFromPixels = (pixels, width, height) => {
+    validatePixelDrawing(pixels, width, height);
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+        throw new Error('Canvas 2D context is unavailable.');
+    }
+
+    [canvas.width, canvas.height] = [width, height];
+
+    pixels.forEach((color, index) => {
+        const x = index % width;
+        const y = Math.floor(index / width);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, 1, 1);
+    });
+
+    return canvas;
+}
+
+export const createUrlPng = (canvas) => {
     return new Promise((resolve, reject) => {
         if (!canvas || typeof canvas.toBlob !== 'function') {
             reject(new Error('A valid canvas is required.'));
             return;
         }
 
-            canvas.toBlob(
-                blob => blob
-                    ? resolve(URL.createObjectURL(blob))
-                    : reject(new Error('Canvas to blob failed.')),
-                    'image/png'
-            )
+        canvas.toBlob(
+            blob => {
+                try {
+                    blob
+                        ? resolve(URL.createObjectURL(blob))
+                        : reject(new Error('Canvas to blob failed.'));
+                } catch (error) {
+                    reject(error);
+                }
+            },
+            'image/png'
+        );
     });
 }
+
+export const validatePixelDrawing = (pixels, width, height) => {
+    if (!Array.isArray(pixels)) {
+        throw new TypeError('Pixels must be an array.');
+    }
+
+    if (!Number.isInteger(width) || width <= 0) {
+        throw new RangeError('Width must be a positive integer.');
+    }
+
+    if (!Number.isInteger(height) || height <= 0) {
+        throw new RangeError('Height must be a positive integer.');
+    }
+
+    if (pixels.length !== width * height) {
+        throw new RangeError(
+            `Pixels must contain exactly ${width * height} values.`
+        );
+    }
+};

@@ -209,6 +209,14 @@ const PixelDraw = () => {
         setAddedFlag(prev => prev + 1);
     }
 
+    const handleDownload = async () => {
+        try {
+            await downloadDrawing(canvasDrawingRef.current, drawingInfo.name);
+        } catch (error) {
+            console.error('Error while downloading drawing:', error);
+        }
+    }
+
     return(
         <div className="flex flex-col items-center justify-center relative">
             <div className="relative">
@@ -265,7 +273,7 @@ const PixelDraw = () => {
                         className="!mt-0"
                         placeholder={saveNamePlaceholder}/>
                     <button onClick={saveOrUpdateDrawing}>Save</button>
-                    <button onClick={() => downloadDrawing(canvasDrawingRef.current, drawingInfo.name)}>Download</button>
+                    <button onClick={handleDownload}>Download</button>
                 </div>
             
                 { isAuthenticated && (
