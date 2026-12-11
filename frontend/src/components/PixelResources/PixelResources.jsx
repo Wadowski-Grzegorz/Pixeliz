@@ -1,16 +1,21 @@
-import {useEffect, useState, useRef} from 'react';
+import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsisVertical, faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../Auth/AuthProvider";
-import DrawingThumbnail from "./DrawingThumbnail"
+import DrawingThumbnail from "./DrawingThumbnail";
+import { downloadPixels } from '../../utils/drawingUtils'
 
 const PixelResources = () =>{
 
     const [drawingsRoles, setDrawingsRoles] = useState([]);
     const { isAuthenticated } = useAuth();
     const [contextMenu, setContextMenu] = useState({ 
+        pixels: null,
+        name: null,
+        sizeX: null,
+        sizeY: null,
         visible: false, 
         x: 0, 
         y: 0,
@@ -93,6 +98,10 @@ const PixelResources = () =>{
                                 className="absolute right-1 top-1 border-none" 
                                 onClick={(e) => {
                                     setContextMenu({ 
+                                        pixels: ob.drawing.pixels,
+                                        name: ob.drawing.name,
+                                        sizeX: ob.drawing.size_x,
+                                        sizeY: ob.drawing.size_y,
                                         visible: true, 
                                         x: e.clientX, 
                                         y: e.clientY, 
@@ -123,6 +132,14 @@ const PixelResources = () =>{
                                     Delete
                                 </button>
                             </li>}
+                            <li>
+                                <button onClick={() => {
+                                    downloadPixels(contextMenu.pixels, contextMenu.sizeX, contextMenu.sizeY, contextMenu.name);
+                                    closeContextMenu();
+                                }}>
+                                    Download
+                                </button>
+                            </li>
                             <li>
                                 <button onClick={() => {
                                     window.open(`/drawing/${contextMenu.drawingId}`, '_blank', 'noopener,noreferrer');
