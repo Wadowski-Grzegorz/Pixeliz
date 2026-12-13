@@ -13,10 +13,10 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DrawingDTO {
-    @NotNull(groups = {Default.class, Update.class})
+    @NotNull(groups = {Default.class})
     private List<String> pixels;
 
-    @NotNull(groups = {Default.class, Update.class})
+    @NotNull(groups = {Default.class})
     private String name;
 
     @Min(1)

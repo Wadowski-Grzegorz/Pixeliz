@@ -21,8 +21,11 @@ const PixelResources = () =>{
         y: 0,
         drawingId: null,
         canDelete: false,
+        canRename: false,
     });
     const contextMenuRef = useRef(null);
+
+    const [renamingId, setRenamingId] = useState(null);
 
     useEffect(() => {
         if (!contextMenu.visible) return;
@@ -53,16 +56,7 @@ const PixelResources = () =>{
             fetchDrawings();
         }
     }, [isAuthenticated]);
-
-    const deleteDrawing = async (id) => {
-        try {
-            await axios.delete(`/api/drawing/${id}`);
-            setDrawingsRoles(dr => dr.filter(ob => ob.drawing.id !== id));
-        } catch(error) {
-            console.error('Error deleting a drawing.', error);
-        }
-    }
-
+    
     const openContextMenu = (e, ob) => {
         e.preventDefault();
         setContextMenu({ 
@@ -75,11 +69,59 @@ const PixelResources = () =>{
             y: e.clientY, 
             drawingId: ob.drawing.id,
             canDelete: ob.role.delete,
+            canRename: ob.role.write,
         })
     }
     
     const closeContextMenu = () => {
         setContextMenu(current => ({ ...current, visible: false }));
+    }
+    
+    const renameDrawing = async (id, newName) => {
+        const response = await axios.put(`/api/drawing/${id}`, {
+            name: newName
+        });
+        setDrawingsRoles(
+            dr => dr.map(
+                ob => ob.drawing.id === id 
+                ? {
+                    ...ob, 
+                    drawing: {
+                        ...ob.drawing,
+                        name: response.data.name
+                    }
+                } 
+                : ob
+            )
+        );
+    }
+
+    const renamingFinished = async (newName) => {
+        if(!newName){
+            setRenamingId(null);
+            return;
+        }
+        
+        try{
+            await renameDrawing(renamingId, newName);
+            setRenamingId(null);
+        } catch (error){
+            console.error('Error renaming a drawing.', error);
+        }
+    }
+    
+    const handleRename = async () => {
+        closeContextMenu();
+        setRenamingId(contextMenu.drawingId);
+    }
+
+    const deleteDrawing = async (id) => {
+        try {
+            await axios.delete(`/api/drawing/${id}`);
+            setDrawingsRoles(dr => dr.filter(ob => ob.drawing.id !== id));
+        } catch(error) {
+            console.error('Error deleting a drawing.', error);
+        }
     }
 
     const handleDownload = async () => {
@@ -123,7 +165,10 @@ const PixelResources = () =>{
                                     id: ob.drawing.id
                                 }}
                             >
-                                <DrawingThumbnail drawing={ob.drawing}/>
+                                <DrawingThumbnail 
+                                    drawing={ob.drawing}
+                                    isRenaming={renamingId === ob.drawing.id}
+                                    onFinishNameEditing={renamingFinished}/>
                             </Link>
                             <button 
                                 className="absolute right-1 top-1 border-none" 
@@ -143,20 +188,32 @@ const PixelResources = () =>{
                         style={{ top: contextMenu.y, left: contextMenu.x }}
                     >
                         <ul>
-                            {contextMenu.canDelete && <li>
-                                <button onClick={() => {
-                                    closeContextMenu();
-                                    deleteDrawing(contextMenu.drawingId);
-                                }}>
-                                    Delete
-                                </button>
-                            </li>}
                             <li>
                                 <button onClick={handleDownload}>
                                     Download
                                 </button>
                             </li>
+                            {
+                                contextMenu.canRename && 
+                                <li>
+                                    <button onClick={handleRename}>
+                                        Rename
+                                    </button>
+                                </li>
+                            }
+                            {
+                                contextMenu.canDelete && 
+                                <li>
+                                    <button onClick={() => {
+                                        closeContextMenu();
+                                        deleteDrawing(contextMenu.drawingId);
+                                    }}>
+                                        Delete
+                                    </button>
+                                </li>
+                            }
                             <li>
+                                <div className='mx-1 my-0.4 h-px bg-myFinish'/>
                                 <button onClick={() => {
                                     window.open(`/drawing/${contextMenu.drawingId}`, '_blank', 'noopener,noreferrer');
                                     closeContextMenu();

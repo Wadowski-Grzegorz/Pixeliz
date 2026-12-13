@@ -1,8 +1,9 @@
 import {useEffect, useState} from 'react';
 import { createCanvasFromPixels, createUrlPng } from '../../utils/drawingUtils';
 
-const DrawingThumbnail = ({drawing}) => {
+const DrawingThumbnail = ({drawing, onFinishNameEditing, isRenaming}) => {
     const [url, setUrl] = useState(null);
+    const [renameValue, setRenameValue] = useState(drawing.name);
 
     const THUMBNAIL_SIZE = 300
 
@@ -34,6 +35,10 @@ const DrawingThumbnail = ({drawing}) => {
             }
         };
     }, [drawing.pixels, drawing.size_x, drawing.size_y]);
+
+    useEffect(() => {
+        if(isRenaming) setRenameValue(drawing.name);
+    }, [isRenaming]);
 
     async function createThumbnail(pixels, sourceSizeX, sourceSizeY) {
         const sourceCanvas = createCanvasFromPixels(pixels, sourceSizeX, sourceSizeY);
@@ -75,6 +80,10 @@ const DrawingThumbnail = ({drawing}) => {
         return createUrlPng(output);
     }
 
+    const handleNameFinish = (override) => {
+        onFinishNameEditing(override ? renameValue.trim() : null);
+    }
+   
     return (
         <>
             <div className="group relative w-25 h-25 rounded-lg overflow-hidden hover:scale-105 transition-transform duration-200">
@@ -85,9 +94,21 @@ const DrawingThumbnail = ({drawing}) => {
                         className="w-full h-full hover:scale-120 transition-transform duration-200"
                     />
                 )}
-                <p className="absolute bottom-0 bg-myBack/50 w-full text-center text-myTextMedium truncate break-words group-hover:opacity-0 transition-opacity duration-300">
-                    {drawing.name || "drawing"}
-                </p>
+                {isRenaming ? (
+                    <input className="absolute bottom-0 bg-myBack/50 w-full text-center text-myTextMedium truncate break-words"
+                    value={renameValue}
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleNameFinish(true);
+                        if (e.key === 'Escape') handleNameFinish(false);
+                    }}
+                    onBlur={() => handleNameFinish(true)}
+                    autoFocus/>
+                ) : (
+                    <p className="absolute bottom-0 bg-myBack/50 w-full text-center text-myTextMedium truncate break-words group-hover:opacity-0 transition-opacity duration-300">
+                        {drawing.name || "drawing"}
+                    </p>
+                )}
             </div>
         </>
     );
