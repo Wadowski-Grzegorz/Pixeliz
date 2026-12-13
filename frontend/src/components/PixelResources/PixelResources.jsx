@@ -63,6 +63,21 @@ const PixelResources = () =>{
         }
     }
 
+    const openContextMenu = (e, ob) => {
+        e.preventDefault();
+        setContextMenu({ 
+            pixels: ob.drawing.pixels,
+            name: ob.drawing.name,
+            sizeX: ob.drawing.size_x,
+            sizeY: ob.drawing.size_y,
+            visible: true, 
+            x: e.clientX, 
+            y: e.clientY, 
+            drawingId: ob.drawing.id,
+            canDelete: ob.role.delete,
+        })
+    }
+    
     const closeContextMenu = () => {
         setContextMenu(current => ({ ...current, visible: false }));
     }
@@ -99,6 +114,7 @@ const PixelResources = () =>{
                             <Link 
                                 to={`/drawing/${ob.drawing.id}`}
                                 className="block w-25"
+                                onContextMenu={(e) => {openContextMenu(e, ob)}}
                                 state={{
                                     pixels: ob.drawing.pixels,
                                     sizeX: ob.drawing.size_x,
@@ -111,19 +127,7 @@ const PixelResources = () =>{
                             </Link>
                             <button 
                                 className="absolute right-1 top-1 border-none" 
-                                onClick={(e) => {
-                                    setContextMenu({ 
-                                        pixels: ob.drawing.pixels,
-                                        name: ob.drawing.name,
-                                        sizeX: ob.drawing.size_x,
-                                        sizeY: ob.drawing.size_y,
-                                        visible: true, 
-                                        x: e.clientX, 
-                                        y: e.clientY, 
-                                        drawingId: ob.drawing.id,
-                                        canDelete: ob.role.delete,
-                                    })
-                                }}
+                                onClick={(e) => {openContextMenu(e, ob)}}
                             >
                                 <FontAwesomeIcon className= "text-myTextHeavy" icon={faEllipsisVertical} />
                             </button>
