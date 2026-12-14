@@ -17,8 +17,8 @@ const PixelDraw = () => {
     const { isAuthenticated } = useAuth();
 
     const [drawingInfo, setDrawingInfo] = useState({
-        row: location.state?.sizeX || 30,
-        column: location.state?.sizeY || 30,
+        row: location.state?.width || 30,
+        column: location.state?.height || 30,
         id: 0,
         name: "",
     });
