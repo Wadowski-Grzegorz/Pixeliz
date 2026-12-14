@@ -1,11 +1,10 @@
 import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEllipsisVertical, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../Auth/AuthProvider";
-import DrawingThumbnail from "./DrawingThumbnail";
 import { downloadPixels } from '../../utils/drawingUtils'
+import DrawingCard from "./DrawingCard";
 
 const PixelResources = () =>{
 
@@ -150,34 +149,17 @@ const PixelResources = () =>{
             </div>
 
             <div className="flex flex-wrap gap-x-8 gap-y-4 px-4">
-                {
-                    drawingsRoles.map((ob) =>
-                        <div key={ob.drawing.id} className="relative">
-                            <Link 
-                                to={`/drawing/${ob.drawing.id}`}
-                                className="block w-25"
-                                onContextMenu={(e) => {openContextMenu(e, ob)}}
-                                state={{
-                                    pixels: ob.drawing.pixels,
-                                    sizeX: ob.drawing.size_x,
-                                    sizeY: ob.drawing.size_y,
-                                    name: ob.drawing.name,
-                                    id: ob.drawing.id
-                                }}
-                            >
-                                <DrawingThumbnail 
-                                    drawing={ob.drawing}
-                                    isRenaming={renamingId === ob.drawing.id}
-                                    onFinishNameEditing={renamingFinished}/>
-                            </Link>
-                            <button 
-                                className="absolute right-1 top-1 border-none" 
-                                onClick={(e) => {openContextMenu(e, ob)}}
-                            >
-                                <FontAwesomeIcon className= "text-myTextHeavy" icon={faEllipsisVertical} />
-                            </button>
-                        </div>
-                    )
+                {       
+                    drawingsRoles.map((ob) => (
+                        <DrawingCard
+                            key={ob.drawing.id}
+                            drawing={ob.drawing}
+                            role={ob.role}
+                            openContextMenu={openContextMenu}
+                            isRenaming={renamingId === ob.drawing.id}
+                            onFinishNameEditing={renamingFinished}
+                        />
+                    ))
                 }
             </div>
             {
