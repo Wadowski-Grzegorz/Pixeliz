@@ -17,8 +17,8 @@ const PixelDraw = () => {
     const { isAuthenticated } = useAuth();
 
     const [drawingInfo, setDrawingInfo] = useState({
-        row: location.state?.width || 30,
-        column: location.state?.height || 30,
+        width: location.state?.width || 30,
+        height: location.state?.height || 30,
         id: 0,
         name: "",
     });
@@ -34,7 +34,7 @@ const PixelDraw = () => {
     const [saveNamePlaceholder, setSaveNamePlaceholder] = useState("");
 
     if (!dataDrawingRef.current) {
-        dataDrawingRef.current = Array(drawingInfo.row * drawingInfo.column).fill('#FFFFFF');
+        dataDrawingRef.current = Array(drawingInfo.width * drawingInfo.height).fill('#FFFFFF');
     }
 
     useEffect(() => {
@@ -65,8 +65,8 @@ const PixelDraw = () => {
                 {
                     pixels: dataDrawingRef.current,
                     name: drawingInfo.name,
-                    size_x: drawingInfo.row,
-                    size_y: drawingInfo.column
+                    size_x: drawingInfo.width,
+                    size_y: drawingInfo.height
                 },
                 {headers: {"Content-Type": "application/json"}}
             );
@@ -106,8 +106,8 @@ const PixelDraw = () => {
             setDrawingInfo({
                 id: data.drawing.id,
                 name: data.drawing.name,
-                row: data.drawing.size_x,
-                column: data.drawing.size_y,
+                width: data.drawing.size_x,
+                height: data.drawing.size_y,
             });
             setRedraw(redraw => !redraw);
         } catch(error){
@@ -148,7 +148,7 @@ const PixelDraw = () => {
 
     const handleDownload = async () => {
         try {
-            await downloadPixels(dataDrawingRef.current, drawingInfo.row, drawingInfo.column, drawingInfo.name);
+            await downloadPixels(dataDrawingRef.current, drawingInfo.width, drawingInfo.height, drawingInfo.name);
         } catch (error) {
             console.error('Error while downloading drawing:', error);
         }
@@ -159,8 +159,8 @@ const PixelDraw = () => {
             <div onMouseDown={handleMouseDown}>
                 <Canvas
                     pixels={dataDrawingRef.current}
-                    width={drawingInfo.row}
-                    height={drawingInfo.column}
+                    width={drawingInfo.width}
+                    height={drawingInfo.height}
                     color={currentColor}
                     onPixelPaint={paintPixel}
                     redraw={redraw}
@@ -170,7 +170,7 @@ const PixelDraw = () => {
             <div className="flex fixed items-center bottom-1 left-1/2 
                             md:left-auto md:top-1/2 md:right-1 z-[2]  
                             -translate-x-1/2 md:translate-x-0 md:-translate-y-1/2">
-                <div className="flex flex-row md:flex-col items-center justify-center">
+                <div className="flex flex-width md:flex-col items-center justify-center">
                     {COLORS.map((color) => (
                         <button 
                             key={color} 
@@ -193,7 +193,7 @@ const PixelDraw = () => {
                         You don't have permissions to edit.
                     </p>
                 )}
-                <div className="flex flex-row gap-2 pb-1">
+                <div className="flex flex-width gap-2 pb-1">
                     <input
                         type="text"
                         value={drawingInfo.name}
@@ -213,7 +213,7 @@ const PixelDraw = () => {
 
             { isAuthenticated && (
                 <div className="flex justify-between w-full mt-30 px-5 gap-5">
-                    <div className="flex flex-row items-center">
+                    <div className="flex flex-width items-center">
                         <Contributors drawingId={drawingInfo.id} reload={addedFlag}/>
                     </div>
                 </div>
