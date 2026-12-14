@@ -4,15 +4,13 @@ import { useAuth } from '../Auth/AuthProvider';
 import axios from 'axios';
 import RoleAdd from '../Roles/RoleAdd'
 import Contributors from '../Roles/Contributors'
-import { downloadDrawing } from '../../utils/drawingUtils';
+import { downloadPixels } from '../../utils/drawingUtils';
+import Canvas from './Canvas';
 
-const PIXEL_SIZE = 15;
 const COLORS = ['#000000', '#FFFFFF', '#964B00', '#6B1D8C', '#1DEB1A', '#0C16C9', '#CADB0F', '#DB0416']
 
 const PixelDraw = () => {
     const dataDrawingRef = useRef(null);
-    const canvasDrawingRef = useRef(null);
-    const canvasGridRef = useRef(null);
 
     const location = useLocation();
     const { startDrawingId } = useParams();
@@ -26,7 +24,6 @@ const PixelDraw = () => {
     });
 
     const [currentColor, setCurrentColor] = useState('#FFFFFF');
-    const [isDrawing, setIsDrawing] = useState(false);
 
     const [redraw, setRedraw] = useState(false);
 
@@ -39,11 +36,6 @@ const PixelDraw = () => {
     if (!dataDrawingRef.current) {
         dataDrawingRef.current = Array(drawingInfo.row * drawingInfo.column).fill('#FFFFFF');
     }
-
-    useEffect(() => {
-        drawPixels();
-        drawGrid();
-    }, [redraw]);
 
     useEffect(() => {
         if(startDrawingId){
@@ -59,69 +51,8 @@ const PixelDraw = () => {
         }
     }, [isAuthenticated])
 
-    const drawPixels = () =>{
-        const ctx = canvasDrawingRef.current.getContext("2d");
-        for(let x = 0; x < drawingInfo.row; x++){
-            for(let y = 0; y < drawingInfo.column; y++){
-                ctx.fillStyle = dataDrawingRef.current[y * drawingInfo.row + x];
-                ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
-            }    
-        }
-    }
-
-    const drawGrid = () =>{
-        const ctx = canvasGridRef.current.getContext("2d");
-        ctx.strokeStyle = '#808080';
-        
-        for(let i = 0; i <= drawingInfo.row; i++){
-            ctx.beginPath();
-            ctx.moveTo(i * PIXEL_SIZE, 0);
-            ctx.lineTo(i * PIXEL_SIZE, drawingInfo.column * PIXEL_SIZE);
-            ctx.stroke();
-        }
-
-        for(let i = 0; i <= drawingInfo.column; i++){
-            ctx.beginPath();
-            ctx.moveTo(0, i * PIXEL_SIZE);
-            ctx.lineTo(drawingInfo.row * PIXEL_SIZE, i * PIXEL_SIZE);
-            ctx.stroke();
-        }
-    };
-
-    const paintPixel = (event) => {
-        const ctx = canvasDrawingRef.current.getContext("2d");
-        const {offsetX, offsetY} = event.nativeEvent;
-        const x = Math.floor(offsetX / PIXEL_SIZE);
-        const y = Math.floor(offsetY / PIXEL_SIZE);
-
-        const index = y * drawingInfo.row + x;
-        
-        if(dataDrawingRef.current[index] === currentColor){
-            return;
-        }
-
+    const paintPixel = (index) => {
         dataDrawingRef.current[index] = currentColor;
-        ctx.fillStyle = currentColor;
-
-        ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
-    };
-
-    const handleMouseDown = (event) => {
-        if(isAuthenticated){
-            clickDrawingStat();
-        }
-        setIsDrawing(true);
-        paintPixel(event);
-    };
-
-    const handleMouseUp = () => {
-        setIsDrawing(false);
-    };
-
-    const handleMouseMove = (event) => {
-        if(isDrawing){
-            paintPixel(event);
-        }
     }
 
     const changeColor = (color) => {
@@ -205,13 +136,19 @@ const PixelDraw = () => {
         }
     }
 
+    const handleMouseDown = () => {
+        if(isAuthenticated){
+            clickDrawingStat();
+        }
+    }
+
     const incAddedFlag = () => {
         setAddedFlag(prev => prev + 1);
     }
 
     const handleDownload = async () => {
         try {
-            await downloadDrawing(canvasDrawingRef.current, drawingInfo.name);
+            await downloadPixels(dataDrawingRef.current, drawingInfo.row, drawingInfo.column, drawingInfo.name);
         } catch (error) {
             console.error('Error while downloading drawing:', error);
         }
@@ -219,23 +156,14 @@ const PixelDraw = () => {
 
     return(
         <div className="flex flex-col items-center justify-center relative">
-            <div className="relative">
-                <canvas 
-                    ref={canvasDrawingRef}
-                    height={drawingInfo.column * PIXEL_SIZE}
-                    width={drawingInfo.row * PIXEL_SIZE}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUp}
-                    onMouseLeave={handleMouseUp}
-                    className="relative top-0 left-0 z-0"
-                />
-
-                <canvas 
-                    ref={canvasGridRef}
-                    height={drawingInfo.column * PIXEL_SIZE}
-                    width={drawingInfo.row * PIXEL_SIZE}
-                    className="absolute top-0 left-0 z-[1] pointer-events-none"
+            <div onMouseDown={handleMouseDown}>
+                <Canvas
+                    pixels={dataDrawingRef.current}
+                    width={drawingInfo.row}
+                    height={drawingInfo.column}
+                    color={currentColor}
+                    onPixelPaint={paintPixel}
+                    redraw={redraw}
                 />
             </div>
             
