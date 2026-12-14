@@ -10,8 +10,6 @@ import Canvas from './Canvas';
 const COLORS = ['#000000', '#FFFFFF', '#964B00', '#6B1D8C', '#1DEB1A', '#0C16C9', '#CADB0F', '#DB0416']
 
 const PixelDraw = () => {
-    const dataDrawingRef = useRef(null);
-
     const location = useLocation();
     const { startDrawingId } = useParams();
     const { isAuthenticated } = useAuth();
@@ -22,20 +20,16 @@ const PixelDraw = () => {
         id: 0,
         name: "",
     });
-
-    const [currentColor, setCurrentColor] = useState('#FFFFFF');
-
+    const pixelsRef = useRef(Array(drawingInfo.width * drawingInfo.height).fill('#FFFFFF'));
     const [redraw, setRedraw] = useState(false);
+    
+    const [currentColor, setCurrentColor] = useState('#FFFFFF');
 
     const [addedFlag, setAddedFlag] = useState(0);
     const [saveDenyLogin, setSaveDenyLogin] = useState(false);
     const [rolePermissionDenySave, setRolePermissionDenySave] = useState(false);
 
     const [saveNamePlaceholder, setSaveNamePlaceholder] = useState("");
-
-    if (!dataDrawingRef.current) {
-        dataDrawingRef.current = Array(drawingInfo.width * drawingInfo.height).fill('#FFFFFF');
-    }
 
     useEffect(() => {
         if(startDrawingId){
@@ -52,7 +46,7 @@ const PixelDraw = () => {
     }, [isAuthenticated])
 
     const paintPixel = (index) => {
-        dataDrawingRef.current[index] = currentColor;
+        pixelsRef.current[index] = currentColor;
     }
 
     const changeColor = (color) => {
@@ -63,7 +57,7 @@ const PixelDraw = () => {
         try {
             const response = await axios.post('/api/drawing',
                 {
-                    pixels: dataDrawingRef.current,
+                    pixels: pixelsRef.current,
                     name: drawingInfo.name,
                     size_x: drawingInfo.width,
                     size_y: drawingInfo.height
@@ -81,7 +75,7 @@ const PixelDraw = () => {
             setRolePermissionDenySave(false);
             const response = await axios.put(`/api/drawing/${id}`,
                 {
-                    pixels: dataDrawingRef.current,
+                    pixels: pixelsRef.current,
                     name: drawingInfo.name
                 },
                 {headers: {"Content-Type": "application/json"}}
@@ -102,7 +96,7 @@ const PixelDraw = () => {
         try {
             const response = await axios.get(`/api/drawing/${id}`);
             const data = response.data;
-            dataDrawingRef.current = data.drawing.pixels;
+            pixelsRef.current = data.drawing.pixels;
             setDrawingInfo({
                 id: data.drawing.id,
                 name: data.drawing.name,
@@ -148,7 +142,7 @@ const PixelDraw = () => {
 
     const handleDownload = async () => {
         try {
-            await downloadPixels(dataDrawingRef.current, drawingInfo.width, drawingInfo.height, drawingInfo.name);
+            await downloadPixels(pixelsRef.current, drawingInfo.width, drawingInfo.height, drawingInfo.name);
         } catch (error) {
             console.error('Error while downloading drawing:', error);
         }
@@ -158,7 +152,7 @@ const PixelDraw = () => {
         <div className="flex flex-col items-center justify-center relative">
             <div onMouseDown={handleMouseDown}>
                 <Canvas
-                    pixels={dataDrawingRef.current}
+                    pixels={pixelsRef.current}
                     width={drawingInfo.width}
                     height={drawingInfo.height}
                     color={currentColor}
