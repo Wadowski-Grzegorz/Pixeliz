@@ -1,12 +1,13 @@
 
 export const downloadDrawing = async (drawing, filename='drawing') => {
     const url = await createUrlPng(drawing);
+    const downloadName = filename?.trim() || 'drawing';
     let link;
 
     try {
         link = document.createElement('a');
         link.href = url;
-        link.download = filename + '.png';
+        link.download = downloadName + '.png';
         document.body.appendChild(link);
         link.click();
     } finally {
