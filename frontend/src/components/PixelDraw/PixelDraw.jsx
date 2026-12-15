@@ -18,7 +18,7 @@ const PixelDraw = () => {
         width: location.state?.width || 30,
         height: location.state?.height || 30,
         id: 0,
-        name: "",
+        name: location.state?.name || "",
     });
     const pixelsRef = useRef(Array(drawingInfo.width * drawingInfo.height).fill('#FFFFFF'));
     const [redraw, setRedraw] = useState(false);
@@ -30,7 +30,7 @@ const PixelDraw = () => {
     const [rolePermissionDenySave, setRolePermissionDenySave] = useState(false);
 
     const [saveNamePlaceholder, setSaveNamePlaceholder] = useState("");
-
+    
     useEffect(() => {
         if(startDrawingId){
             loadDrawing(startDrawingId);
