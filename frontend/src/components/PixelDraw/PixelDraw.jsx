@@ -4,10 +4,13 @@ import { useAuth } from '../Auth/AuthProvider';
 import axios from 'axios';
 import RoleAdd from '../Roles/RoleAdd'
 import Contributors from '../Roles/Contributors'
-import { downloadPixels } from '../../utils/drawingUtils';
 import Canvas from './Canvas';
+import { downloadPixels } from '../../utils/drawingUtils';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEraser } from '@fortawesome/free-solid-svg-icons';
 
 const COLORS = ['#000000', '#FFFFFF', '#964B00', '#6B1D8C', '#1DEB1A', '#0C16C9', '#CADB0F', '#DB0416']
+const EARSER = 'transparent';
 
 const PixelDraw = () => {
     const location = useLocation();
@@ -20,7 +23,7 @@ const PixelDraw = () => {
         id: 0,
         name: location.state?.name || "",
     });
-    const pixelsRef = useRef(Array(drawingInfo.width * drawingInfo.height).fill('#FFFFFF'));
+    const pixelsRef = useRef(Array(drawingInfo.width * drawingInfo.height).fill('transparent'));
     const [redraw, setRedraw] = useState(false);
     
     const [currentColor, setCurrentColor] = useState('#FFFFFF');
@@ -165,6 +168,13 @@ const PixelDraw = () => {
                             md:left-auto md:top-1/2 md:right-1 z-[2]  
                             -translate-x-1/2 md:translate-x-0 md:-translate-y-1/2">
                 <div className="flex flex-width md:flex-col items-center justify-center">
+                    <button 
+                        key={EARSER} 
+                        onClick={() => changeColor(EARSER)}
+                        style={{ backgroundColor: 'transparent' }}
+                        className="!rounded-none border-none w-8 h-8 !px-0 !py-0 overflow-hidden">
+                            <FontAwesomeIcon icon={faEraser}  className='text-[30px]'/>
+                    </button>
                     {COLORS.map((color) => (
                         <button 
                             key={color} 

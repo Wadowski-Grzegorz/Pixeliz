@@ -11,7 +11,7 @@ const Canvas = ({ pixels, width, height, color, onPixelPaint, redraw }) => {
     useEffect(() =>{
         drawCanvas();
         drawGrid();
-    }, redraw)
+    }, [redraw])
 
     const drawCanvas = () => {
         const ctx = canvasDrawingRef.current.getContext("2d");
@@ -49,8 +49,12 @@ const Canvas = ({ pixels, width, height, color, onPixelPaint, redraw }) => {
         const x = Math.floor(offsetX / PIXEL_SIZE);
         const y = Math.floor(offsetY / PIXEL_SIZE);
         
-        ctx.fillStyle = color;
-        ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+        if (color === 'transparent') {
+            ctx.clearRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+        } else {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+        }
 
         onPixelPaint(y * width + x);
     }
@@ -72,7 +76,7 @@ const Canvas = ({ pixels, width, height, color, onPixelPaint, redraw }) => {
 
     return(
         <>
-            <div className="relative">
+            <div className="relative bg-[#FFFFFF]">
                 <canvas 
                     ref={canvasDrawingRef}
                     height={height * PIXEL_SIZE}

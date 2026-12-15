@@ -46,9 +46,6 @@ const DrawingThumbnail = ({drawing}) => {
 
         [output.width, output.height] = [THUMBNAIL_SIZE, THUMBNAIL_SIZE];
         outputCtx.imageSmoothingEnabled = false;
-        
-        outputCtx.fillStyle = "#FFFFFF"
-        outputCtx.fillRect(0, 0, THUMBNAIL_SIZE, THUMBNAIL_SIZE)
 
         const scale = Math.max(
             THUMBNAIL_SIZE / sourceSizeX,
