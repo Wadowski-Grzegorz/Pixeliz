@@ -22,7 +22,6 @@ const PixelDraw = () => {
         height: location.state?.height || 30,
         id: 0,
         name: location.state?.name || "",
-        name: location.state?.name || "",
     });
     const pixelsRef = useRef(Array(drawingInfo.width * drawingInfo.height).fill('transparent'));
     const [redraw, setRedraw] = useState(false);
