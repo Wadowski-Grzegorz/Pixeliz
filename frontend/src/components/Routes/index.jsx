@@ -11,7 +11,7 @@ const MyRoutes = () => {
     return(
         <Routes>
           <Route element={<ProtectedRoutes/>}>
-            <Route path="/drawing/:id" element={<PixelDraw/>}/>
+            <Route path="/drawing/:startDrawingId" element={<PixelDraw/>}/>
             <Route path="/resources" element={<PixelResources/>}/>
           </Route>
 
